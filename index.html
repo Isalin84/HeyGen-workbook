@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рабочая тетрадь — HeyGen, Suno и агенты · Best Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1D3A; --gold:#D4AF37; --gold-deep:#B8952C; --steel:#1E3A5F;
+  --paper:#FAF9F6; --ink:#232C3D; --mist:#F1EFE9; --sand:#E8E3D6;
+  --muted:#5E687C; --faint:#9AA3B2;
+  --verde:#1F6F5C; --amber:#D98324; --carmine:#A63446; --cyan:#2AA9C4;
+  --radius:2px;
+  --bg:var(--paper); --fg:var(--ink); --card:#fff; --line:#E0DCD2;
+  --panel:var(--mist); --head:var(--navy);
+  --display:'Montserrat',system-ui,sans-serif; --body:'Lora',Georgia,serif;
+}
+html[data-theme="dark"]{
+  --bg:#0E1626; --fg:#E8E9EC; --card:#16233A; --line:#27374F;
+  --panel:#121E33; --head:#0A1424; --muted:#98A3B6; --sand:#1B2B45; --mist:#121E33;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--body); font-size:17px; line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.d{font-family:var(--display); font-weight:700; line-height:1.2}
+h2{font-size:30px; margin:0 0 6px}
+h3{font-size:21px; margin:32px 0 10px}
+h4{font-size:17px; margin:22px 0 6px}
+a{color:var(--gold-deep); text-decoration:none; border-bottom:1px solid rgba(184,149,44,.35)}
+html[data-theme="dark"] a{color:var(--gold)}
+a:hover{border-bottom-color:currentColor}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px; padding-left:22px}
+li{margin:5px 0}
+code{font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:.86em;
+  background:var(--panel); padding:2px 6px; border-radius:var(--radius); border:1px solid var(--line)}
+
+/* ---------- progress bar ---------- */
+#bar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--head);z-index:100;
+  display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:2px solid var(--gold)}
+#bar .t{font-family:var(--display);font-weight:700;color:var(--paper);font-size:14px;letter-spacing:.04em;
+  white-space:nowrap}
+#bar .track{flex:1;height:8px;background:rgba(255,255,255,.14);border-radius:var(--radius);overflow:hidden;min-width:60px}
+#bar .fill{height:100%;width:0;background:var(--gold);transition:width .35s ease}
+#bar .n{font-family:var(--display);font-weight:700;color:var(--gold);font-size:14px;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+#bar button{font-family:var(--display);font-weight:600;font-size:13px;cursor:pointer;
+  background:transparent;color:var(--paper);border:1px solid rgba(255,255,255,.3);
+  border-radius:var(--radius);padding:6px 12px}
+#bar button:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:none}
+.eyebrow{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold-deep);margin:0 0 8px}
+html[data-theme="dark"] .eyebrow{color:var(--gold)}
+.lead{font-size:19px;color:var(--muted);margin:0 0 26px}
+
+/* ---------- hero ---------- */
+header.hero{background:var(--navy);color:var(--paper);padding:74px 0 54px;margin-top:56px;position:relative}
+header.hero .wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+header.hero img{width:104px;height:104px;border-radius:50%;flex:none}
+header.hero h1{font-size:40px;margin:0 0 10px;font-weight:800}
+header.hero p{color:#C7CEDB;margin:0 0 6px;font-size:17px}
+header.hero .slog{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;
+  color:var(--gold);margin-top:14px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pill{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.03em;
+  border:1px solid rgba(212,175,55,.5);color:var(--gold);padding:5px 12px;border-radius:var(--radius)}
+
+/* ---------- signal rule ---------- */
+.rule{height:4px;background:linear-gradient(90deg,var(--verde) 0 33%,var(--amber) 33% 66%,var(--carmine) 66% 100%);
+  margin:0 0 26px;max-width:120px}
+
+/* ---------- cards / callouts ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:0 0 16px}
+.note{border-left:4px solid var(--cyan);background:var(--panel);padding:16px 20px;margin:0 0 16px;border-radius:var(--radius)}
+.warn{border-left:4px solid var(--amber);background:var(--panel);padding:16px 20px;margin:0 0 16px;border-radius:var(--radius)}
+.stop{border-left:4px solid var(--carmine);background:var(--panel);padding:16px 20px;margin:0 0 16px;border-radius:var(--radius)}
+.win{border-left:4px solid var(--verde);background:var(--panel);padding:16px 20px;margin:0 0 16px;border-radius:var(--radius)}
+.note b,.warn b,.stop b,.win b{font-family:var(--display)}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--muted)}
+tbody tr:hover{background:var(--panel)}
+
+/* ---------- prompt block + copy ---------- */
+.prompt{position:relative;background:var(--navy);color:#E9EDF4;border-radius:var(--radius);
+  padding:18px 56px 18px 20px;margin:0 0 16px;font-family:ui-monospace,'SF Mono',Menlo,monospace;
+  font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+html[data-theme="dark"] .prompt{background:#081222;border:1px solid var(--line)}
+.prompt .cp{position:absolute;top:10px;right:10px;font-family:var(--display);font-weight:700;font-size:11px;
+  letter-spacing:.06em;background:var(--gold);color:var(--navy);border:none;border-radius:var(--radius);
+  padding:6px 10px;cursor:pointer}
+.prompt .cp:hover{background:var(--gold-deep)}
+.prompt .cp.ok{background:var(--verde);color:#fff}
+
+/* ---------- checkboxes ---------- */
+.task{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);
+  border-radius:var(--radius);margin:0 0 8px;background:var(--card);cursor:pointer;transition:border-color .15s}
+.task:hover{border-color:var(--gold)}
+.task input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--gold-deep);flex:none;cursor:pointer}
+.task.done{background:var(--panel)}
+.task.done span{opacity:.55;text-decoration:line-through}
+.task span{flex:1}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:0;margin:0 0 -1px;flex-wrap:wrap}
+.tabs button{font-family:var(--display);font-weight:700;font-size:14px;cursor:pointer;
+  background:var(--panel);color:var(--muted);border:1px solid var(--line);border-bottom:none;
+  padding:11px 20px;border-radius:var(--radius) var(--radius) 0 0}
+.tabs button.on{background:var(--card);color:var(--fg);border-bottom:1px solid var(--card);
+  box-shadow:inset 0 3px 0 var(--gold)}
+.tabpane{display:none;border:1px solid var(--line);border-radius:0 var(--radius) var(--radius) var(--radius);
+  padding:22px;background:var(--card)}
+.tabpane.on{display:block}
+
+/* ---------- accordion ---------- */
+.acc{border:1px solid var(--line);border-radius:var(--radius);margin:0 0 6px;background:var(--card);overflow:hidden}
+.acc>summary{cursor:pointer;padding:13px 18px;font-family:var(--display);font-weight:600;font-size:15.5px;
+  list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:'+';font-size:20px;color:var(--gold-deep);font-weight:700;flex:none}
+.acc[open]>summary::after{content:'−'}
+.acc[open]>summary{background:var(--panel)}
+.acc .body{padding:4px 18px 16px;font-size:15.5px}
+.tag{font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 8px;
+  border-radius:var(--radius);white-space:nowrap}
+.tag.free{background:rgba(31,111,92,.14);color:var(--verde);border:1px solid rgba(31,111,92,.35)}
+.tag.paid{background:rgba(217,131,36,.14);color:var(--amber);border:1px solid rgba(217,131,36,.35)}
+
+/* ---------- flip cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;margin:0 0 18px}
+.flip{perspective:1100px;height:186px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;justify-content:center;
+  font-size:15px;overflow:auto}
+.flip .f{background:var(--card)}
+.flip .b{background:var(--navy);color:#E9EDF4;transform:rotateY(180deg);border-color:var(--navy)}
+.flip .num{font-family:var(--display);font-weight:800;font-size:12px;color:var(--gold-deep);
+  letter-spacing:.1em;margin-bottom:6px}
+.flip .b .num{color:var(--gold)}
+.flip .f strong{font-family:var(--display);font-size:16px;display:block;margin-bottom:4px}
+.hint{font-size:13px;color:var(--muted);margin:-8px 0 16px}
+
+/* ---------- calculator ---------- */
+.calc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.calc .row{display:flex;align-items:center;gap:14px;margin:0 0 16px;flex-wrap:wrap}
+.calc label{font-family:var(--display);font-weight:600;font-size:14px;min-width:190px}
+.calc input[type=range]{flex:1;min-width:150px;accent-color:var(--gold-deep)}
+.calc select{font-family:var(--body);font-size:15px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--bg);color:var(--fg);flex:1;min-width:170px}
+.calc .val{font-family:var(--display);font-weight:700;font-size:15px;min-width:74px;text-align:right;
+  font-variant-numeric:tabular-nums}
+.out{background:var(--navy);color:var(--paper);border-radius:var(--radius);padding:20px;margin-top:6px}
+.out .big{font-family:var(--display);font-weight:800;font-size:38px;color:var(--gold);line-height:1}
+.out .sub{font-size:14.5px;color:#C7CEDB;margin-top:8px}
+
+/* ---------- stress trainer ---------- */
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.sw .w{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
+  padding:12px 14px;min-width:196px;flex:1}
+.sw .q{font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:8px}
+.sw .opts{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{font-family:ui-monospace,Menlo,monospace;font-size:14px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:7px 12px;color:var(--fg)}
+.sw button:hover{border-color:var(--gold)}
+.sw button.right{background:rgba(31,111,92,.16);border-color:var(--verde);color:var(--verde);font-weight:700}
+.sw button.wrong{background:rgba(166,52,70,.14);border-color:var(--carmine);color:var(--carmine)}
+.sw .fb{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:19px}
+
+/* ---------- suno builder ---------- */
+.sb input,.sb select,.sb textarea{width:100%;font-family:var(--body);font-size:15px;padding:9px 11px;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--fg);margin:0 0 12px}
+.sb textarea{min-height:74px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+.sb label{font-family:var(--display);font-weight:600;font-size:13px;display:block;margin:0 0 5px;
+  letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+
+/* ---------- quiz ---------- */
+.qz{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:18px 20px;margin:0 0 10px}
+.qz .qt{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 12px}
+.qz .a{display:block;width:100%;text-align:left;font-family:var(--body);font-size:15.5px;cursor:pointer;
+  background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:10px 13px;margin:0 0 7px;color:var(--fg)}
+.qz .a:hover{border-color:var(--gold)}
+.qz .a.right{background:rgba(31,111,92,.14);border-color:var(--verde)}
+.qz .a.wrong{background:rgba(166,52,70,.12);border-color:var(--carmine)}
+.qz .exp{font-size:14.5px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:none}
+.qz.answered .exp{display:block}
+#qzres{font-family:var(--display);font-weight:800;font-size:22px;text-align:center;padding:22px;
+  border:2px solid var(--gold);border-radius:var(--radius);margin-top:14px;display:none}
+
+/* ---------- notes ---------- */
+.notes textarea{width:100%;min-height:96px;font-family:var(--body);font-size:16px;padding:13px;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--fg);resize:vertical}
+
+/* ---------- flow ---------- */
+.flow{display:flex;flex-direction:column;gap:0}
+.flow .st{display:flex;gap:16px;align-items:flex-start;padding:14px 0}
+.flow .n{font-family:var(--display);font-weight:800;font-size:14px;width:38px;height:38px;flex:none;
+  border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center}
+.flow .ln{width:2px;height:18px;background:var(--line);margin-left:18px}
+.flow .st strong{font-family:var(--display);display:block;font-size:16px;margin-bottom:2px}
+.flow .st p{margin:0;font-size:15.5px;color:var(--muted)}
+
+/* ---------- footer ---------- */
+footer{background:var(--navy);color:var(--paper);text-align:center;padding:38px 22px;margin-top:20px}
+footer img{width:56px;height:56px;border-radius:50%;margin-bottom:10px}
+footer p{color:#C7CEDB;font-family:var(--display);font-size:13.5px;margin:3px 0}
+footer a{color:var(--gold);border:none;font-family:var(--display);font-size:13.5px}
+
+.btn{font-family:var(--display);font-weight:700;font-size:15px;cursor:pointer;background:var(--gold);
+  color:var(--navy);border:none;border-radius:var(--radius);padding:12px 26px;transition:background .2s}
+.btn:hover{background:var(--gold-deep)}
+.btn.sec{background:transparent;color:var(--fg);border:1.5px solid var(--fg)}
+.btn.sec:hover{background:var(--panel)}
+
+.toc{columns:2;column-gap:26px;font-family:var(--display);font-size:14.5px;font-weight:500}
+@media(max-width:620px){.toc{columns:1}}
+.toc a{display:block;padding:5px 0;border:none;color:var(--fg)}
+.toc a:hover{color:var(--gold-deep)}
+.toc a span{color:var(--gold-deep);font-weight:700;margin-right:8px}
+
+@media print{
+  #bar,.tabs,.btn,#qzres,.flip{display:none!important}
+  body{font-size:11pt} section{page-break-inside:avoid;padding:18px 0}
+  header.hero{margin-top:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .prompt{background:#f2f2f2!important;color:#111!important;border:1px solid #bbb}
+  .prompt .cp{display:none}
+  a{color:#000!important}
+}
+@media(max-width:520px){
+  h1{font-size:29px!important} h2{font-size:24px}
+  body{font-size:16px} #bar .t{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div class="t">РАБОЧАЯ ТЕТРАДЬ</div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="n" id="pnum">0 / 0</div>
+  <button onclick="toggleTheme()" id="themebtn">Тёмная</button>
+  <button onclick="exportNotes()">Сохранить ответы</button>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <img src="data:image/png;base64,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" alt="Best Practice">
+    <div style="flex:1;min-width:260px">
+      <h1>Видео, которое делает нейросеть</h1>
+      <p>HeyGen · Suno · агенты в десктопных приложениях</p>
+      <p>Рабочая тетрадь по уроку от 13 августа 2026</p>
+      <div class="hero-meta">
+        <span class="pill">Терминал не нужен</span>
+        <span class="pill">Всё на бесплатных тарифах</span>
+        <span class="pill">≈ 2 часа практики</span>
+      </div>
+      <div class="slog">ЭКСПЕРТИЗА. ИННОВАЦИИ. РЕЗУЛЬТАТ.</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ================= 0 ================= -->
+<section id="start">
+  <div class="rule"></div>
+  <p class="eyebrow">Как пользоваться</p>
+  <h2>Прочитать — мало, надо нажать</h2>
+  <p class="lead">Тетрадь рассчитана на то, что вы открываете её рядом с браузером и повторяете руками. Ставьте галочки — счётчик наверху покажет, сколько пройдено.</p>
+
+  <div class="card">
+    <p style="margin:0"><b class="d">Ничего не нужно вводить в терминал.</b> Всё, что раньше делалось командами, вы теперь просто просите у агента словами — он выполняет сам и показывает результат. Где такая просьба нужна, в тетради стоит готовый текст с кнопкой «Копировать».</p>
+  </div>
+
+  <div class="note">
+    <b>Что вы уже проходили.</b> Эта тетрадь опирается на предыдущие уроки — они с рабочими тетрадями лежат на портале <b>iStudy</b>: генеративный ИИ, Claude, скиллы, изображения и видео, презентации, вайбкодинг, безопасная работа с ИИ. Здесь мы не объясняем заново, что такое проект, промпт и скилл — только то, что нужно для видео.
+  </div>
+
+  <h3>Содержание</h3>
+  <nav class="toc">
+    <a href="#need"><span>1</span>Что понадобится</a>
+    <a href="#skills"><span>2</span>Скиллы и как их поставить</a>
+    <a href="#free"><span>3</span>HeyGen: что можно бесплатно</a>
+    <a href="#steps"><span>4</span>Аватар, голос, бренд</a>
+    <a href="#apps"><span>5</span>Приложения HeyGen</a>
+    <a href="#agent"><span>6</span>Video Agent</a>
+    <a href="#studio"><span>7</span>12 приёмов AI Studio</a>
+    <a href="#credits"><span>8</span>Кредиты и калькулятор</a>
+    <a href="#suno"><span>9</span>Suno: музыка</a>
+    <a href="#hyper"><span>10</span>HyperFrames</a>
+    <a href="#flow"><span>11</span>Рабочий поток</a>
+    <a href="#tasks"><span>12</span>Задания</a>
+    <a href="#stress"><span>13</span>Тренажёр ударений</a>
+    <a href="#quiz"><span>14</span>Проверь себя</a>
+    <a href="#cheat"><span>15</span>Шпаргалка и глоссарий</a>
+    <a href="#next"><span>16</span>Что дальше</a>
+  </nav>
+</section>
+
+<!-- ================= 1 ================= -->
+<section id="need">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 1</p>
+  <h2>Что понадобится</h2>
+  <p class="lead">Четыре инструмента. Три из них бесплатные, четвёртый нужен только для одного задания со звёздочкой.</p>
+
+  <table>
+    <thead><tr><th>Инструмент</th><th>Зачем в этом уроке</th><th>Ссылка</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><b>HeyGen</b></td><td>Само видео: аватар, озвучка, монтаж, субтитры</td><td><a href="https://www.heygen.com" target="_blank" rel="noopener">heygen.com</a></td><td><span class="tag free">бесплатно</span></td></tr>
+      <tr><td><b>Suno</b></td><td>Музыка и песни под ваш ролик</td><td><a href="https://suno.com" target="_blank" rel="noopener">suno.com</a></td><td><span class="tag free">бесплатно</span></td></tr>
+      <tr><td><b>Claude</b> или <b>ChatGPT</b><br><span style="color:var(--muted);font-size:14px">десктопное приложение</span></td><td>Сценарий, тексты песен, скиллы. Именно приложение, а не сайт — оно умеет работать с вашими файлами</td><td><a href="https://claude.ai/download" target="_blank" rel="noopener">claude.ai/download</a><br><a href="https://chatgpt.com/download" target="_blank" rel="noopener">chatgpt.com/download</a></td><td><span class="tag free">есть free</span></td></tr>
+      <tr><td><b>Claude Code</b> / <b>Codex</b><br><span style="color:var(--muted);font-size:14px">внутри того же приложения</span></td><td>Только для задания со звёздочкой — анимации HyperFrames</td><td>вкладка внутри приложения</td><td><span class="tag paid">подписка</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>Про «Claude Code» и «Codex».</b> Это не отдельные программы, которые нужно откуда-то ставить. Это <b>вкладки внутри уже установленного десктопного приложения</b>. В Claude сверху три вкладки: <b>Chat</b> (обычный чат, файлы не видит), <b>Cowork</b> (агент работает сам в фоне) и <b>Code</b> (агент видит папку на вашем компьютере и спрашивает разрешение на каждое действие). В ChatGPT роль вкладки Code играет <b>Codex</b>. Вкладка Code требует платного тарифа.
+  </div>
+
+  <div class="task"><input type="checkbox"><span>Установил десктопное приложение Claude или ChatGPT (не только сайт)</span></div>
+  <div class="task"><input type="checkbox"><span>Зарегистрировался в HeyGen</span></div>
+  <div class="task"><input type="checkbox"><span>Зарегистрировался в Suno</span></div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="skills">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 2</p>
+  <h2>Скиллы: три навыка, которые делают половину работы</h2>
+  <p class="lead">Скилл — это навык, который вы один раз даёте нейросети, а дальше просто говорите «сделай». Все три лежат в открытом репозитории и ставятся без терминала.</p>
+
+  <p><b>Репозиторий:</b> <a href="https://github.com/Isalin84/bp-skills" target="_blank" rel="noopener">github.com/Isalin84/bp-skills</a></p>
+
+  <table>
+    <thead><tr><th>Скилл</th><th>Что делает и зачем он вам</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>heygen&#8209;video&#8209;script</b><br><a href="https://github.com/Isalin84/bp-skills/raw/main/zip/heygen-video-script.zip">скачать</a></td>
+        <td>Превращает вашу тему в готовый посценный сценарий: что говорит аватар в каждой сцене, что при этом на экране, какие картинки и анимации сгенерировать и сколько это будет стоить в кредитах. В конце отдаёт готовый промпт для Video Agent.<br><span style="color:var(--muted);font-size:14px">На уроке именно на нём был сделан ролик про VPS — и он оказался заметно лучше того, что предлагает встроенный сценарист HeyGen.</span></td>
+      </tr>
+      <tr>
+        <td><b>music&#8209;hit&#8209;composer</b><br><a href="https://github.com/Isalin84/bp-skills/raw/main/zip/music-hit-composer.zip">скачать</a></td>
+        <td>Пишет песню и сразу собирает пакет полей для Suno: стиль, что исключить, положение слайдеров, размеченный текст с секциями. Даёт <b>три разные версии</b> в разных жанрах, а не три оттенка одного и того же.<br><span style="color:var(--muted);font-size:14px">Внутри есть отдельный «инженер свежести» — он не даёт выдать двадцатый подряд трек с одинаковой мелодией.</span></td>
+      </tr>
+      <tr>
+        <td><b>humanwriter</b><br><a href="https://github.com/Isalin84/bp-skills/raw/main/zip/humanwriter.zip">скачать</a></td>
+        <td>Переписывает текст так, чтобы он не звучал как нейросеть. Знает 29 типичных паттернов машинного письма, работает с русским и английским.<br><span style="color:var(--muted);font-size:14px">На уроке Иван забыл его включить — и это было слышно в озвучке ролика.</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Как поставить</h3>
+  <p class="hint">Выберите свою программу — шаги разные.</p>
+
+  <div class="tabs">
+    <button class="on" onclick="tab(this,'t-cl')">Claude Desktop</button>
+    <button onclick="tab(this,'t-cx')">ChatGPT / Codex</button>
+    <button onclick="tab(this,'t-ag')">Попросить агента</button>
+  </div>
+
+  <div class="tabpane on" id="t-cl">
+    <h4 style="margin-top:0">Скачать файл и загрузить через меню</h4>
+    <ol>
+      <li>Скачайте нужный <code>.zip</code> по ссылке из таблицы выше. <b>Распаковывать не нужно.</b></li>
+      <li><b>Settings → Capabilities</b> → включите <b>Code execution and file creation</b>. Без этого раздел со скиллами не появится.</li>
+      <li>В левом меню: <b>Customize → Skills → Add skill → Upload a skill</b></li>
+      <li>Выберите скачанный файл и включите переключатель рядом со скиллом</li>
+      <li>Повторите для остальных двух</li>
+    </ol>
+    <div class="warn"><b>Интерфейс на английском.</b> Русской локализации у Claude нет, поэтому пункты меню выше приведены как есть — ищите именно эти слова.</div>
+  </div>
+
+  <div class="tabpane" id="t-cx">
+    <h4 style="margin-top:0">Скиллы Claude работают в Codex как есть</h4>
+    <p>Формат Agent Skills — открытый стандарт: его сделали в Anthropic, а OpenAI приняли. Переделывать файлы не нужно, наши три скилла переносятся полностью.</p>
+    <p><b>Самый короткий путь</b> — написать прямо в чат Codex:</p>
+    <div class="prompt">$skill-installer install https://github.com/Isalin84/bp-skills<button class="cp" onclick="cp(this)">Копировать</button></div>
+    <p>После установки <b>перезапустите приложение</b> — иначе новые скиллы не подхватятся.</p>
+    <p><b>Через интерфейс ChatGPT:</b> Plugins → вкладка Skills → Create → <b>Upload from your computer</b> → выбрать скачанный zip.</p>
+    <div class="warn"><b>Проверьте свой тариф.</b> В официальной справке OpenAI скиллы заявлены для Business, Enterprise, Healthcare и Edu. Про личные Plus и Pro там не сказано ни да, ни нет — если у вас личная подписка и вкладки Skills нет, пользуйтесь Claude.</div>
+    <div class="note"><b>Мелочь, о которой лучше знать.</b> Скиллы в ChatGPT нужно добавлять отдельно на компьютере и отдельно в вебе — между собой они не синхронизируются.</div>
+  </div>
+
+  <div class="tabpane" id="t-ag">
+    <h4 style="margin-top:0">Пусть агент поставит сам</h4>
+    <p>Работает во вкладке <b>Code</b> у Claude и в <b>Codex</b>. Скопируйте и вставьте в чат:</p>
+    <div class="prompt">Установи скиллы из репозитория https://github.com/Isalin84/bp-skills
+Выполни ровно эту команду и подтверди её выполнение:
+
+npx skills add Isalin84/bp-skills --full-depth --yes
+
+Потом перечисли, какие скиллы появились, и скажи,
+нужно ли перезапустить приложение.<button class="cp" onclick="cp(this)">Копировать</button></div>
+    <p>Агент попросит разрешение выполнить команду — нажмите <b>Allow</b>. Всё остальное он сделает сам.</p>
+    <div class="stop"><b>Важная ловушка.</b> Если поставить скилл таким способом, во вкладке <b>Cowork</b> он <b>не появится</b>. Cowork берёт скиллы только из <b>Customize</b> и папку на вашем компьютере не читает. Хотите пользоваться скиллом в Cowork — ставьте через загрузку файла (первая вкладка).</div>
+  </div>
+
+  <h3>Проверить, что заработало</h3>
+  <p>Напишите агенту фразу и посмотрите, подхватит ли он навык:</p>
+  <table>
+    <tbody>
+      <tr><td style="width:38%"><b>heygen-video-script</b></td><td>«Сделай сценарий для HeyGen на минуту про технику безопасности»</td></tr>
+      <tr><td><b>music-hit-composer</b></td><td>«Напиши промпт для Suno — инструментал под обучающее видео, 2 минуты»</td></tr>
+      <tr><td><b>humanwriter</b></td><td>«Перепиши этот текст по-человечески, убери AI-стиль»</td></tr>
+    </tbody>
+  </table>
+
+  <div class="task"><input type="checkbox"><span>Поставил heygen-video-script и проверил фразой-триггером</span></div>
+  <div class="task"><input type="checkbox"><span>Поставил music-hit-composer</span></div>
+  <div class="task"><input type="checkbox"><span>Поставил humanwriter</span></div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="free">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 3</p>
+  <h2>HeyGen: что реально можно бесплатно</h2>
+  <p class="lead">Проверено 14 августа 2026 по официальной странице тарифов. HeyGen меняет условия почти каждый месяц — перед занятием стоит свериться заново.</p>
+
+  <div class="two" style="gap:0 20px">
+    <div>
+      <h4 style="color:var(--verde)">Можно</h4>
+      <ul>
+        <li><b>3 видео в месяц</b>, до 1 минуты каждое</li>
+        <li>1 собственный цифровой двойник</li>
+        <li>1 клон голоса</li>
+        <li>500+ готовых стоковых аватаров</li>
+        <li>30+ языков</li>
+        <li>Полная AI Studio: сцены, слои, элементы, субтитры, музыка</li>
+        <li>Генерация изображений внутри студии</li>
+        <li>Виртуальные аватары по описанию</li>
+        <li>Голоса по текстовому описанию</li>
+        <li>Добавление бренда парсингом сайта</li>
+        <li>Video Agent и Avatar IV</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="color:var(--carmine)">Нельзя</h4>
+      <ul>
+        <li>Водяной знак не убирается</li>
+        <li>Avatar V — самый живой движок — не заявлен</li>
+        <li>Нет обучения модели на 10 фотографиях</li>
+        <li>Нет наборов образов (Look Packs)</li>
+        <li>Нет интерактивного видео — только Business и выше</li>
+        <li>Не 175 языков, а 30+</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="warn">
+    <b>Две оговорки, из-за которых у людей «не работает».</b><br>
+    В отдельных регионах HeyGen выдаёт не 3 бесплатных видео, а <b>одно</b>. А в Video Agent лимит может считаться как 3 видео <b>за всё время</b>, а не ежемесячно. Поэтому первым делом откройте раздел <b>«Использование»</b> и посмотрите свой счётчик — это сэкономит полчаса нервов.
+  </div>
+
+  <div class="note">
+    <b>Про кнопку «Скачать».</b> На уроке она не отдала файл. В документации HeyGen запрета на скачивание с бесплатного тарифа нет — скорее всего, дело было в исчерпанном лимите. Если у вас повторится: сначала счётчик, потом уже запись с экрана или платный тариф.
+  </div>
+
+  <h4>Платные тарифы — для ориентира</h4>
+  <table>
+    <thead><tr><th>Тариф</th><th>Цена</th><th>Кредитов в месяц</th><th>Длина видео</th><th>Качество</th></tr></thead>
+    <tbody>
+      <tr><td>Creator</td><td>$29 <span style="color:var(--muted)">($24 при годовой)</span></td><td>600</td><td>до 30 мин</td><td>1080p, без знака</td></tr>
+      <tr><td>Pro</td><td>$49 <span style="color:var(--muted)">($40 при годовой)</span></td><td>1 000 и выше</td><td>до 30 мин</td><td>4K</td></tr>
+      <tr><td>Business</td><td>$149 + $20 за место</td><td>1 500</td><td>до 60 мин</td><td>4K + интерактив</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="steps">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 4</p>
+  <h2>Аватар, голос и бренд</h2>
+  <p class="lead">Три настройки, которые делаются один раз и потом работают во всех ваших роликах.</p>
+
+  <h3>4.1 Запись цифрового двойника</h3>
+  <p>Качество исходника решает всё. На уроке Иван записался на камеру ноутбука по пояс — и аватар вышел «не очень похожим и каким-то молодым».</p>
+  <div class="task"><input type="checkbox"><span>Выбрал русский язык записи</span></div>
+  <div class="task"><input type="checkbox"><span>Подключил внешний микрофон рядом со ртом — не микрофон ноутбука</span></div>
+  <div class="task"><input type="checkbox"><span>Закрыл окна, убрал посторонние шумы</span></div>
+  <div class="task"><input type="checkbox"><span>Встал так, чтобы было видно половину тела — руки должны попадать в кадр</span></div>
+  <div class="task"><input type="checkbox"><span>Снял на телефон с хорошей камерой, а не на веб-камеру</span></div>
+  <div class="task"><input type="checkbox"><span>Говорил энергично и эмоционально, но не дёргал головой и корпусом</span></div>
+  <div class="task"><input type="checkbox"><span>Жестикулировал руками — нейросеть учится жестам</span></div>
+
+  <h3>4.2 Клонирование голоса: обход с русским языком</h3>
+  <div class="stop">
+    <b>Проблема.</b> В мастере клонирования голоса инструкция и скрипт остались <b>только на английском</b> — русский убрали. Запишете английский текст — у аватара навсегда останется английский акцент.
+  </div>
+  <p><b>Обход, который работает:</b></p>
+  <ol>
+    <li>Скопируйте английский скрипт из мастера</li>
+    <li>Переведите его любым переводчиком</li>
+    <li>Запишите русский перевод отдельно — на телефон близко ко рту или на внешний микрофон</li>
+    <li>В мастере нажмите <b>Upload audio</b> и вложите свой файл</li>
+  </ol>
+  <div class="task"><input type="checkbox"><span>Сделал обход и записал голос по-русски</span></div>
+
+  <h3>4.3 Виртуальные аватары и голоса по описанию</h3>
+  <p>Можно не записывать себя, а придумать персонажа: возраст, пол, тип внешности, описание, план (поясной или полный рост), стиль — реалистичный, нуар, винтаж, мультик.</p>
+  <div class="win">
+    <b>Приём урока.</b> Слово «<b>русский</b>» в описании голоса даёт русский акцент. На занятии получилось так: <i>«весёлый, добродушный русский депутат Государственной Думы»</i> — и голос действительно зазвучал по-русски. Возраст тоже стоит указывать, иначе система выберет наугад.
+  </div>
+
+  <h3>4.4 Бренд</h3>
+  <p>Бренд → <b>Добавить новый бренд</b> → вставить <b>ссылку на сайт компании</b>. Дальше агент сам зайдёт на сайт и заберёт цвета, шрифты и логотипы.</p>
+  <div class="warn"><b>Проверьте логотип руками.</b> Агент почти всегда подтягивает не основной вариант, а какой-нибудь мелкий значок из подвала сайта.</div>
+  <div class="task"><input type="checkbox"><span>Добавил бренд своей компании через ссылку на сайт</span></div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="apps">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 5</p>
+  <h2>Приложения HeyGen</h2>
+  <p class="lead">Библиотека внутри платформы. Нажмите на строку, чтобы раскрыть описание.</p>
+
+  <details class="acc" open><summary><span>AI Studio</span><span class="tag free">основное</span></summary><div class="body">Монтажный стол. Здесь вы проведёте 90% времени: сцены, слои, элементы, субтитры, музыка. Полностью управляемый вручную инструмент — медленнее агента, но результат предсказуемый.</div></details>
+  <details class="acc"><summary><span>Video Agent</span><span class="tag free">бесплатно</span></summary><div class="body">Собирает ролик целиком по вашему промпту: пишет сценарий, подбирает визуал, генерирует анимации. Самый быстрый способ начать, но результат приходится дорабатывать.</div></details>
+  <details class="acc"><summary><span>Видеоподкаст</span></summary><div class="body">Два аватара обсуждают тему между собой. Появилось недавно — хорошо заходит для формата «разбор кейса» или «вопрос-ответ».</div></details>
+  <details class="acc"><summary><span>Кадры аватара</span></summary><div class="body">Ваш аватар в произвольной сцене — на мотоцикле, в вертолёте, на производственной линии. Генерирует картинку, из которой потом делается живое видео.</div></details>
+  <details class="acc"><summary><span>Мгновенные хайлайты</span></summary><div class="body">Из длинного видео нарезает короткие ролики для продвижения. Загружаете файл или ссылку — получаете набор шортсов.</div></details>
+  <details class="acc"><summary><span>Пакетный режим</span></summary><div class="body">Одно видео на много получателей: текст один и тот же, но аватар обращается к каждому по имени. Полезно для рассылок и персонализированного онбординга.</div></details>
+  <details class="acc"><summary><span>Удаление слов-паразитов</span></summary><div class="body">Чистит из готового видео «э-э», «ну», «как бы». <b>Но:</b> то же самое умеет делать агент во вкладке Code — за подписку, а не за кредиты. Кидаете видео в папку и просите почистить.</div></details>
+  <details class="acc"><summary><span>Презентация → видео</span></summary><div class="body">Загружаете готовую презентацию, подключаете аватар — он её рассказывает. Может и сгенерировать презентацию с нуля, в том числе в вашем бренде.</div></details>
+  <details class="acc"><summary><span>Улучшение видео</span></summary><div class="body">Апскейл качества: 720p → 1080p и выше.</div></details>
+  <details class="acc"><summary><span>Замена лица</span></summary><div class="body">Подставляет ваше лицо в готовую сцену.</div></details>
+  <details class="acc"><summary><span>Интерактивное видео</span><span class="tag paid">Business+</span></summary><div class="body">Квизы, ветвление сценария, выгрузка в систему обучения через SCORM. Самый дорогой и самый интересный формат, если у вас есть LMS.</div></details>
+  <details class="acc"><summary><span>Перевод видео</span></summary><div class="body">Загрузили на русском — получили на турецком. Губы аватара пересинхронизируются под новый язык.</div></details>
+  <details class="acc"><summary><span>Генератор видео с ИИ</span></summary><div class="body">Seedance и VEO от Google прямо внутри HeyGen. Дорого по кредитам — включайте осознанно.</div></details>
+  <details class="acc"><summary><span>Product Placement</span></summary><div class="body">Вставляет товар или логотип в кадр и генерирует вокруг него рекламу.</div></details>
+  <details class="acc"><summary><span>Генерация изображений</span></summary><div class="body">Десятки моделей: GPT Image, Ideogram, Flux и другие. По умолчанию стоит Flux — модель можно менять.</div></details>
+  <details class="acc"><summary><span>Live Avatar</span></summary><div class="body">Живой аватар на созвоне, отвечает по загруженной в него базе знаний. Может провести встречу вместо вас.</div></details>
+
+  <div class="win"><b>Где сэкономить.</b> Удаление слов-паразитов и нарезку хайлайтов агент во вкладке Code делает бесплатно в рамках подписки. Кредиты HeyGen лучше приберечь на то, что умеет только он: аватары и генерацию видео.</div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="agent">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 6</p>
+  <h2>Video Agent: собрать ролик целиком</h2>
+  <p class="lead">Самый быстрый старт. Последовательность ровно та, что была на уроке.</p>
+
+  <ol>
+    <li>Написать промпт: кому, о чём, зачем</li>
+    <li>Выбрать аватара — голос подтянется автоматически</li>
+    <li>Выбрать бренд</li>
+    <li>Базовые настройки: максимальная длительность, ориентация, включать ли Seedance</li>
+    <li>Прогнать промпт через встроенного <b>Сценариста</b>, получить сценарий и вставить обратно</li>
+    <li>Выбрать <b>«Показать план»</b>, а не автопилот</li>
+    <li>Ответить на уточняющие вопросы агента: визуальный стиль, вариант вступления-крючка, работать с текстом дословно или адаптировать</li>
+    <li>Агент генерирует ассеты и собирает ролик</li>
+  </ol>
+
+  <div class="win">
+    <b>Главный вывод урока.</b> Сценарий, написанный в Claude через скилл <b>heygen-video-script</b>, работает заметно лучше встроенного сценариста HeyGen. Модель умнее, знает документацию платформы и сразу расписывает сцены в том виде, который агент понимает без переспросов. Встроенный сценарист на технически сложной теме выдал сценарий, который пришлось переделывать.
+  </div>
+
+  <div class="warn"><b>Всегда просите план.</b> Автопилот тратит кредиты молча. План можно посмотреть, остановить и сказать «мне это не нравится, давай по-другому» — до того, как деньги списались.</div>
+
+  <div class="task"><input type="checkbox"><span>Прогнал ролик через Video Agent, выбрав «Показать план»</span></div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="studio">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 7</p>
+  <h2>12 приёмов AI Studio</h2>
+  <p class="lead">Ядро урока. Нажмите на карточку, чтобы увидеть, зачем это нужно.</p>
+  <p class="hint">На обороте каждой карточки — объяснение, почему приём работает.</p>
+
+  <div class="grid" id="flips"></div>
+
+  <h4>Что ещё есть в студии</h4>
+  <ul>
+    <li><b>Элементы</b> — заголовки, карточки с именем и должностью, фигуры с текстом. Всё в вашем бренд-стиле, тайминг настраивается по словам</li>
+    <li><b>Субтитры</b> — в фирменных цветах</li>
+    <li><b>Музыка</b> — встроенная библиотека или ваш файл (см. раздел про Suno)</li>
+    <li><b>Запись экрана</b> — новая функция, удобна для инструкций по программам</li>
+  </ul>
+
+  <div class="task"><input type="checkbox"><span>Попробовал зеркалирование голоса</span></div>
+  <div class="task"><input type="checkbox"><span>Поставил ударение заглавной буквой и услышал разницу</span></div>
+  <div class="task"><input type="checkbox"><span>Убрал фон аватара и поставил картинку фоном через слои</span></div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="credits">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 8</p>
+  <h2>Кредиты: где они утекают</h2>
+  <p class="lead">Кредиты — внутренняя валюта HeyGen. Тратятся посекундно на движок аватара и поштучно на генерации.</p>
+
+  <table>
+    <thead><tr><th>Движок аватара</th><th>Поведение</th><th>Расход</th></tr></thead>
+    <tbody>
+      <tr><td><b>Avatar III</b></td><td>Почти не двигается, в основном говорит, слегка подглючивает</td><td><b style="color:var(--verde)">3 кредита/мин</b></td></tr>
+      <tr><td><b>Avatar IV</b></td><td>Живая мимика и жесты</td><td><b>20 кредитов/мин</b></td></tr>
+      <tr><td><b>Avatar V</b></td><td>Самый живой, хорошо работает руками</td><td><b>20 кредитов/мин</b></td></tr>
+      <tr><td>Custom Expressive Motion</td><td>Расширенная жестикуляция</td><td><b style="color:var(--carmine)">40 кредитов/мин</b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="win">
+    <b>Главная экономия — не там, где кажется.</b> Avatar IV и Avatar V стоят <b>одинаково</b>, выбирать между ними ради денег бессмысленно. Экономия — в переходе на <b>Avatar III</b>: разница почти семикратная. Если аватар в кадре маленький, в углу — ставьте третий, зритель не заметит.
+  </div>
+
+  <div class="calc">
+    <h4 style="margin-top:0">Прикинуть расход</h4>
+    <div class="row">
+      <label for="cl">Длина ролика</label>
+      <input type="range" id="cl" min="0.5" max="10" step="0.5" value="2" oninput="calc()">
+      <div class="val" id="clv">2 мин</div>
+    </div>
+    <div class="row">
+      <label for="ce">Движок аватара</label>
+      <select id="ce" onchange="calc()">
+        <option value="3">Avatar III — 3 кред./мин</option>
+        <option value="20" selected>Avatar IV или V — 20 кред./мин</option>
+        <option value="40">Custom Expressive — 40 кред./мин</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="cs">Доля сцен с аватаром</label>
+      <input type="range" id="cs" min="0" max="100" step="10" value="100" oninput="calc()">
+      <div class="val" id="csv">100%</div>
+    </div>
+    <div class="row">
+      <label for="cg">Генераций картинок</label>
+      <input type="range" id="cg" min="0" max="30" step="1" value="6" oninput="calc()">
+      <div class="val" id="cgv">6</div>
+    </div>
+    <div class="out">
+      <div class="big" id="cout">—</div>
+      <div class="sub" id="csub"></div>
+    </div>
+  </div>
+  <p class="hint">Расход на аватар считается по официальным ставкам HeyGen. Генерации оценены ориентировочно — точную цену конкретной модели платформа показывает перед запуском.</p>
+
+  <div class="note"><b>Бесплатный тариф считает иначе.</b> Там кредитов нет вообще — вместо них лимит <b>3 видео по 1 минуте</b>. Это не то же самое, что «3 минуты»: одним трёхминутным роликом их потратить нельзя.</div>
+</section>
+
+<!-- ================= 9 ================= -->
+<section id="suno">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 9</p>
+  <h2>Suno: музыка под ваш ролик</h2>
+
+  <div class="stop">
+    <b>Срочное.</b> С <b>3 сентября 2026</b> на бесплатном тарифе Suno отключается скачивание песен. Всё, что понравилось, надо успеть скачать до этой даты. После — Pro за $8 в месяц (20 скачиваний) или Premier за $24 (60).
+  </div>
+
+  <div class="two" style="gap:0 20px">
+    <div>
+      <h4 style="color:var(--verde)">Бесплатно можно</h4>
+      <ul>
+        <li><b>50 кредитов в сутки</b>, обновляются каждый день</li>
+        <li>Это примерно <b>10 песен в день</b> — генерация даёт две версии сразу</li>
+        <li>Полный доступ к режиму Advanced</li>
+        <li>Инструментал и треки с вокалом</li>
+        <li>Загрузка своего аудио до 8 минут</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="color:var(--carmine)">Нельзя</h4>
+      <ul>
+        <li><b>Нет коммерческих прав</b> — только личное и учебное использование</li>
+        <li>Общая очередь генерации, ждать дольше</li>
+        <li>Скачивание отключается 3 сентября</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Маршрут с урока</h3>
+  <p>Сначала — Claude со скиллом <b>music-hit-composer</b>. Промпт с занятия дословно:</p>
+  <div class="prompt">Включи скилл композитора и напиши промпт для трека на 3 минуты
+для видео о том, как работать с подключением удалённых серверов<button class="cp" onclick="cp(this)">Копировать</button></div>
+  <p>Скилл вернёт три пакета в разных жанрах. Дальше — в Suno: <b>Create → Advanced</b>.</p>
+
+  <h3>Конструктор промпта</h3>
+  <p class="hint">Заполните поля — внизу соберётся готовый блок, который можно скопировать в Suno.</p>
+  <div class="card sb">
+    <div class="two">
+      <div><label for="sn">Название трека</label><input id="sn" oninput="sb()" placeholder="VPS Server" value=""></div>
+      <div><label for="sd">Длительность</label><input id="sd" oninput="sb()" placeholder="2:30" value=""></div>
+    </div>
+    <label for="ss">Style — стиль</label>
+    <input id="ss" oninput="sb()" placeholder="lo-fi focus, warm rhodes, soft brushed drums">
+    <label for="se">Exclude — чего быть не должно</label>
+    <input id="se" oninput="sb()" placeholder="vocals, heavy bass, distortion">
+    <div class="two">
+      <div><label for="sw1">Weirdness</label><input id="sw1" type="number" min="0" max="100" value="20" oninput="sb()"></div>
+      <div><label for="sw2">Style Influence</label><input id="sw2" type="number" min="0" max="100" value="70" oninput="sb()"></div>
+    </div>
+    <label for="sl">Lyrics — текст или разметка структуры</label>
+    <textarea id="sl" oninput="sb()" placeholder="[Intro]&#10;[Verse 1]&#10;[Chorus]&#10;[Bridge]&#10;[Outro]"></textarea>
+    <label>Готовый блок</label>
+    <div class="prompt" id="sbout" style="margin:0">Заполните поля выше<button class="cp" onclick="cp(this)">Копировать</button></div>
+  </div>
+
+  <div class="win"><b>Ударения работают так же, как в HeyGen.</b> Если Suno спела русское слово с неправильным ударением — напишите ударный слог заглавными буквами и перегенерируйте. Это самая частая причина, почему хорошая песня звучит криво.</div>
+
+  <h3>Как вставить музыку в HeyGen</h3>
+  <div class="task"><input type="checkbox"><span>В Suno: три точки → Download</span></div>
+  <div class="task"><input type="checkbox"><span>В AI Studio: Музыка → Моя музыка → загрузить файл</span></div>
+  <div class="task"><input type="checkbox"><span>Двойной клик по треку — он появляется на нижнем таймлайне</span></div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section id="hyper">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 10</p>
+  <h2>HyperFrames: когда встроенная графика подвела</h2>
+  <p class="lead">Открытый фреймворк HeyGen, который собирает анимации кодом. На уроке им заменили неудачную графику агента — и получилось лучше.</p>
+
+  <p><b>Репозиторий:</b> <a href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">github.com/heygen-com/hyperframes</a></p>
+
+  <h3>Установка без терминала</h3>
+  <p>Откройте вкладку <b>Code</b> в Claude (или Codex в ChatGPT) и вставьте:</p>
+  <div class="prompt">Установи скиллы HyperFrames с https://github.com/heygen-com/hyperframes
+Выполни ровно эту команду и подтверди её выполнение:
+
+npx skills add heygen-com/hyperframes --full-depth --yes
+
+Потом перечисли, какие слэш-команды появились.<button class="cp" onclick="cp(this)">Копировать</button></div>
+  <p>Появится 19 скиллов со слэш-командами: <code>/hyperframes</code> — это карта возможностей, она подскажет, куда идти дальше. Плюс <code>/motion-graphics</code>, <code>/faceless-explainer</code>, <code>/slideshow</code>, <code>/music-to-video</code> и другие.</p>
+
+  <h3>Как этим пользоваться</h3>
+  <ol>
+    <li>Скопируйте текст сцены из HeyGen</li>
+    <li>Посмотрите её длительность в студии — она написана рядом со сценой</li>
+    <li>Дайте агенту текст, длительность и название бренда</li>
+    <li>Агент соберёт анимацию и покажет её в браузере</li>
+    <li>Правки просите <b>словами</b> — «перекрась в наши цвета», «подвинь заголовок». Двигать руками получается хуже</li>
+    <li>Экспортируйте и вставьте в сцену HeyGen вместо родной графики</li>
+  </ol>
+
+  <div class="win"><b>Если у вас установлен бренд-скилл</b>, достаточно сказать «сделай в цветах нашего бренда» — агент подставит фирменные цвета сам. На уроке так и было: анимация перекрасилась в цвета компании одной фразой.</div>
+</section>
+
+<!-- ================= 11 ================= -->
+<section id="flow">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 11</p>
+  <h2>Как поставить обучающие видео на поток</h2>
+  <p class="lead">Схема, по которой сделаны цифровые наставники из кейса с урока.</p>
+
+  <div class="flow">
+    <div class="st"><div class="n">1</div><div><strong>Персонажи</strong><p>Придумать аватаров и написать досье на каждого: должность, психологический портрет, манера речи. Портреты сгенерировать в ChatGPT или внутри HeyGen.</p></div></div>
+    <div class="ln"></div>
+    <div class="st"><div class="n">2</div><div><strong>Проект в Claude</strong><p>Создать проект и загрузить в него всё: досье аватаров, ценности компании, материалы организации, бренд-скилл.</p></div></div>
+    <div class="ln"></div>
+    <div class="st"><div class="n">3</div><div><strong>Скилл сценариста</strong><p>heygen-video-script знает документацию HeyGen и формат, который агент понимает без переспросов.</p></div></div>
+    <div class="ln"></div>
+    <div class="st"><div class="n">4</div><div><strong>Запрос</strong><p>«Хочу, чтобы Мария рассказала про такую-то тему таким-то языком» — на выходе готовый посценный сценарий.</p></div></div>
+    <div class="ln"></div>
+    <div class="st"><div class="n">5</div><div><strong>HeyGen</strong><p>Сценарий уходит в Video Agent или сразу в AI Studio, дальше доработка сцен.</p></div></div>
+    <div class="ln"></div>
+    <div class="st"><div class="n">6</div><div><strong>Музыка и графика</strong><p>music-hit-composer → Suno → «Моя музыка». HyperFrames — для сцен, где встроенная анимация подвела.</p></div></div>
+    <div class="ln"></div>
+    <div class="st"><div class="n">7</div><div><strong>Экспорт</strong><p>Скачать и выложить в систему обучения, рассылку или на портал.</p></div></div>
+  </div>
+
+  <div class="warn"><b>Не забыть про humanwriter.</b> Включайте его на русских текстах — иначе нейросетевые клише будут слышны в озвучке. На уроке про него забыли, и это было заметно.</div>
+</section>
+
+<!-- ================= 12 ================= -->
+<section id="tasks">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 12</p>
+  <h2>Задания</h2>
+  <p class="lead">Никто их не проверяет и не собирает. Это ваша практика — делайте столько, сколько интересно.</p>
+
+  <div class="note">Если что-то получилось хорошо или, наоборот, смешно — <b>покажите в телеграм-чате амбассадоров</b>. Не обязательно, но там как раз интересно смотреть, кто что придумал.</div>
+
+  <h3>Задание 1. Свой цифровой двойник</h3>
+  <p>Записать аватара по правилам из раздела 4, клонировать голос через обход с русским языком, собрать одну сцену на 8–10 секунд.</p>
+  <p><i>Получилось, если:</i> аватар похож на вас, а речь звучит без английского акцента.</p>
+  <div class="task"><input type="checkbox"><span>Задание 1 сделано</span></div>
+
+  <h3>Задание 2. Персонаж с характером</h3>
+  <p>Создать полностью выдуманного аватара — попробуйте нереалистичный стиль: нуар, винтаж, мультик. Голос сделать по описанию, обязательно указав национальность и возраст.</p>
+  <p>Написать для него сцену из трёх реплик, в которой есть все три вещи сразу:</p>
+  <ul>
+    <li>слово с проблемным ударением, исправленное заглавной буквой</li>
+    <li>сгенерированная в студии картинка, которая входит в кадр на конкретном слове</li>
+    <li>убранный фон аватара, картинка фоном, аватар уменьшен в угол</li>
+  </ul>
+  <div class="task"><input type="checkbox"><span>Задание 2 сделано</span></div>
+
+  <h3>Задание 3. Сценарий через Claude против встроенного</h3>
+  <p>Взять любую тему из своей работы. Сделать сценарий скиллом <b>heygen-video-script</b> и собрать по нему ролик на 60 секунд. Потом — второй ролик на ту же тему, но через встроенный сценарий Video Agent.</p>
+  <p>Смысл задания — <b>сравнить</b>. Что оказалось лучше и почему:</p>
+  <div class="notes"><textarea data-note="task3" placeholder="Три отличия, которые я заметил…"></textarea></div>
+  <div class="task"><input type="checkbox"><span>Задание 3 сделано</span></div>
+
+  <h3>Задание 4. Suno — свободное творчество</h3>
+  <p>Поставить <b>music-hit-composer</b> и сочинить что угодно. Правда что угодно: песню для друга, колыбельную ребёнку, поздравление маме на юбилей, гимн вашей дачи, рэп про пробки, инструментал под ролик. Тема, жанр и язык — на ваше усмотрение.</p>
+  <p>Три вещи, ради которых задание вообще существует:</p>
+  <ul>
+    <li>пройти через <b>Advanced</b>, а не через простой промпт</li>
+    <li>заполнить все поля: Lyrics с разметкой, Style, Exclude, слайдеры, Duration</li>
+    <li>сделать <b>три версии в трёх разных жанрах</b> — скилл выдаёт три пакета, используйте все</li>
+  </ul>
+  <p>Если хочется усложнить: найдите в русском тексте слово, которое Suno спела с неправильным ударением, и почините заглавной буквой. Разница слышна сразу.</p>
+  <div class="notes"><textarea data-note="task4" placeholder="Что сочинил, в каком жанре, что получилось лучше всего…"></textarea></div>
+  <div class="task"><input type="checkbox"><span>Задание 4 сделано</span></div>
+
+  <h3>Задание 5. Полный цикл</h3>
+  <p>Один законченный ролик до минуты, в котором есть всё сразу:</p>
+  <div class="task"><input type="checkbox"><span>Сценарий из Claude через скилл</span></div>
+  <div class="task"><input type="checkbox"><span>Текст прогнан через humanwriter</span></div>
+  <div class="task"><input type="checkbox"><span>Ваш аватар или ваш персонаж</span></div>
+  <div class="task"><input type="checkbox"><span>Добавлен бренд компании</span></div>
+  <div class="task"><input type="checkbox"><span>Минимум 4 сцены, каждая короче 25 секунд, с точками в конце фраз</span></div>
+  <div class="task"><input type="checkbox"><span>Минимум одна картинка с таймингом появления по словам</span></div>
+  <div class="task"><input type="checkbox"><span>Субтитры в бренде</span></div>
+  <div class="task"><input type="checkbox"><span>Своя музыка из Suno</span></div>
+  <div class="task"><input type="checkbox"><span>Хотя бы одна сцена без аватара — закадровый голос и графика</span></div>
+  <div class="task"><input type="checkbox"><span>Ролик экспортирован</span></div>
+
+  <h3>Задание 6* — HyperFrames</h3>
+  <p>Со звёздочкой, потому что нужна вкладка Code или Codex, а это платная подписка. Взять одну сцену своего ролика, собрать под неё анимацию в HyperFrames и заменить встроенную графику HeyGen.</p>
+  <div class="task"><input type="checkbox"><span>Задание 6 сделано</span></div>
+</section>
+
+<!-- ================= 13 ================= -->
+<section id="stress">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 13</p>
+  <h2>Тренажёр ударений</h2>
+  <p class="lead">Приём, который работает и в HeyGen, и в Suno: ударный слог пишется заглавными буквами. Выберите правильный вариант для смысла в скобках.</p>
+  <div class="sw" id="stressbox"></div>
+  <div class="note"><b>Почему это важно.</b> Нейросеть не знает контекста и ставит ударение по статистике. Заглавная буква — это прямая команда: «читай вот так». Работает в обеих платформах одинаково.</div>
+</section>
+
+<!-- ================= 14 ================= -->
+<section id="quiz">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 14</p>
+  <h2>Проверь себя</h2>
+  <p class="lead">Десять вопросов по уроку. После ответа сразу видно объяснение.</p>
+  <div id="quizbox"></div>
+  <div id="qzres"></div>
+</section>
+
+<!-- ================= 15 ================= -->
+<section id="cheat">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 15</p>
+  <h2>Шпаргалка</h2>
+  <p class="lead">Десять приёмов, которые чаще всего спасают.</p>
+  <ol>
+    <li>Ударение — <b>ЗАГЛАВНОЙ</b> буквой в ударном слоге. Работает и в HeyGen, и в Suno</li>
+    <li>Точка в конце фразы — иначе кадры склеиваются</li>
+    <li>Сцена длиннее 25–30 секунд начинает глючить. Режьте</li>
+    <li>Голос звучит не так — <b>зеркалирование</b>: запишите себя, интонация перенесётся</li>
+    <li>Нужен русский голос — напишите слово «русский» в описании голоса</li>
+    <li>Клонирование голоса на русском — перевести английский скрипт и вложить через <b>Upload audio</b></li>
+    <li>Аватар маленький в кадре — <b>Avatar III</b>: 3 кредита в минуту вместо 20</li>
+    <li>Сцена без аватара — движок не работает, посекундный расход не идёт</li>
+    <li>Сценарий всегда пишем в Claude через скилл, не во встроенном сценаристе</li>
+    <li>Не нравится результат агента — не переделывайте руками, <b>скажите словами</b>, что не так</li>
+  </ol>
+
+  <h3>Глоссарий</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:34%"><b>Кредиты</b></td><td>Внутренняя валюта HeyGen. Тратятся посекундно на аватара и поштучно на генерации</td></tr>
+      <tr><td><b>Цифровой двойник</b></td><td>Аватар, обученный на вашей видеозаписи</td></tr>
+      <tr><td><b>Avatar III / IV / V</b></td><td>Версии движка анимации. III дешёвая и статичная, IV и V живые и стоят одинаково</td></tr>
+      <tr><td><b>AI Studio</b></td><td>Монтажный стол HeyGen</td></tr>
+      <tr><td><b>Video Agent</b></td><td>Агент, собирающий ролик целиком по промпту</td></tr>
+      <tr><td><b>Скилл</b></td><td>Навык нейросети — папка с инструкцией, которую агент подхватывает сам</td></tr>
+      <tr><td><b>Зеркалирование голоса</b></td><td>Перенос вашей интонации на голос аватара</td></tr>
+      <tr><td><b>Motion Graphics</b></td><td>Анимированная графика без аватара</td></tr>
+      <tr><td><b>HyperFrames</b></td><td>Фреймворк HeyGen для сборки анимаций кодом</td></tr>
+      <tr><td><b>Seedance, VEO</b></td><td>Модели генерации видео внутри HeyGen</td></tr>
+      <tr><td><b>MCP</b></td><td>Способ подключить агента к вашим системам по ключу доступа. Программистом быть не нужно</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 16 ================= -->
+<section id="next">
+  <div class="rule"></div>
+  <p class="eyebrow">Раздел 16</p>
+  <h2>Что дальше</h2>
+  <ul>
+    <li>Презентации проектов — на следующей неделе</li>
+    <li>Вопросы по своей группе — <b>в личку ведущему</b>, не в общий чат</li>
+    <li>Что-то непонятно — <b>спросите у нейросети</b>. Это не отговорка: именно так учился ведущий. Посмотрел, спросил у Claude, получил пошаговую инструкцию</li>
+    <li>Дальше по программе: подключение к серверу, запуск агента на сервере, работа по ключам доступа</li>
+  </ul>
+
+  <h3>Мои вопросы к следующему занятию</h3>
+  <div class="notes"><textarea data-note="questions" placeholder="Записывайте сюда всё, что осталось непонятным…"></textarea></div>
+
+  <h3>Что я хочу сделать на работе с помощью видео</h3>
+  <div class="notes"><textarea data-note="ideas" placeholder="Какой процесс, инструктаж или обучение можно перевести в ролики…"></textarea></div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+    <button class="btn" onclick="exportNotes()">Сохранить мои ответы в файл</button>
+    <button class="btn sec" onclick="window.print()">Распечатать тетрадь</button>
+  </div>
+  <p class="hint" style="margin-top:12px">Прогресс и заметки живут только на этой странице. Перед закрытием нажмите «Сохранить ответы» — скачается текстовый файл с вашими галочками и записями.</p>
+</section>
+
+</div>
+
+<footer>
+  <img src="data:image/png;base64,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" alt="Best Practice">
+  <p>Создано с Best Practice AI</p>
+  <p style="color:var(--gold)">Экспертиза. Инновации. Результат.</p>
+  <p><a href="https://bestpracticeai.ru" target="_blank" rel="noopener">bestpracticeai.ru</a> &nbsp;·&nbsp; <a href="https://salinsafety.ru" target="_blank" rel="noopener">salinsafety.ru</a></p>
+  <p style="color:#7A879E;font-size:12px;margin-top:14px">Данные о тарифах HeyGen и Suno актуальны на 14 августа 2026</p>
+</footer>
+
+<script>
+/* ---------- theme ---------- */
+function toggleTheme(){
+  const h=document.documentElement;
+  const dark=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('themebtn').textContent=dark?'Тёмная':'Светлая';
+}
+
+/* ---------- tabs ---------- */
+function tab(btn,id){
+  const box=btn.closest('section');
+  box.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+  box.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById(id).classList.add('on');
+}
+
+/* ---------- copy ---------- */
+function cp(btn){
+  const box=btn.parentNode;
+  const txt=Array.from(box.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+  const done=()=>{const o=btn.textContent;btn.textContent='Скопировано';btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallback(txt,done));
+  } else fallback(txt,done);
+}
+function fallback(txt,done){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ---------- progress ---------- */
+function progress(){
+  const all=document.querySelectorAll('.task input');
+  const done=document.querySelectorAll('.task input:checked').length;
+  document.getElementById('fill').style.width=(all.length?done/all.length*100:0)+'%';
+  document.getElementById('pnum').textContent=done+' / '+all.length;
+}
+document.querySelectorAll('.task').forEach(t=>{
+  const inp=t.querySelector('input');
+  t.addEventListener('click',e=>{
+    if(e.target!==inp) inp.checked=!inp.checked;
+    t.classList.toggle('done',inp.checked);
+    progress();
+  });
+});
+
+/* ---------- flip cards ---------- */
+const TRICKS=[
+ ['Строка = сцена','Разбивайте по смыслу, а не по длине','Каждая строка текста в студии превращается в отдельный кадр. Логическая разбивка даёт естественные паузы и понятный монтаж.'],
+ ['Сцена до 25 секунд','Длиннее — начинает глючить','На бесплатных и любительских тарифах длинные сцены рассыпаются: аватар дёргается, звук плывёт. Резать дешевле, чем чинить.'],
+ ['Точка в конце фразы','Без неё кадры склеиваются','Точка — сигнал завершения кадра. Без неё движок читает две сцены как одну и склеивает их без паузы.'],
+ ['Паузы 0,5 секунды','Между сценами, но не в своей записи','В репликах, записанных вашим голосом, паузы не вставляются автоматически — оставляйте их сами при записи.'],
+ ['Ударение заглавной','зАмок против замОк','Нейросеть ставит ударение по статистике и не знает контекста. Заглавная буква — прямая команда. Работает и в Suno.'],
+ ['Скорость речи','Отдельный слайдер в панели голоса','Часто проблема не в интонации, а в темпе. Небольшое ускорение убирает ощущение «робот диктует».'],
+ ['Движки голоса','Orca для русского, ElevenLabs для управляемости','Разные движки по-разному читают русский. Если голос не нравится — поменяйте движок раньше, чем начнёте крутить настройки.'],
+ ['Эмоция словами','«Весёлый», «с издёвкой» — работает через раз','Описание эмоции иногда срабатывает, иногда ломает акцент. Если не вышло — не боритесь, переходите к зеркалированию.'],
+ ['Зеркалирование голоса','Самый надёжный приём','Записываете себя с нужной интонацией — система переносит на аватар именно интонацию, не голос. Спасает, когда не помогло ничто другое.'],
+ ['Картинки в Медиа','Всё сгенерированное падает в «Мои медиа»','Оттуда перетаскивается в любую сцену. Не генерируйте одно и то же дважды — сначала посмотрите в папку.'],
+ ['Тайминг по словам','Картинка входит на конкретном слове','На таймлайне сцены выставляется точка входа и выхода. Именно это отличает смонтированное видео от слайд-шоу.'],
+ ['Фон и слои','Убрать фон аватара, картинку — фоном','Аватар и картинка живут на разных слоях. Порядок меняется в панели «Слои», аватар можно уменьшить или сделать кружком в углу.']
+];
+const fl=document.getElementById('flips');
+TRICKS.forEach((t,i)=>{
+  const d=document.createElement('div');
+  d.className='flip';
+  d.innerHTML='<div class="in"><div class="f"><div class="num">ПРИЁМ '+(i+1)+'</div><strong>'+t[0]+'</strong><div style="color:var(--muted);font-size:14.5px">'+t[1]+'</div></div>'+
+              '<div class="b"><div class="num">ЗАЧЕМ</div><div style="font-size:14.5px">'+t[2]+'</div></div></div>';
+  d.onclick=()=>d.classList.toggle('on');
+  fl.appendChild(d);
+});
+
+/* ---------- calculator ---------- */
+function calc(){
+  const len=parseFloat(document.getElementById('cl').value);
+  const eng=parseFloat(document.getElementById('ce').value);
+  const share=parseFloat(document.getElementById('cs').value)/100;
+  const gen=parseFloat(document.getElementById('cg').value);
+  document.getElementById('clv').textContent=len+' мин';
+  document.getElementById('csv').textContent=Math.round(share*100)+'%';
+  document.getElementById('cgv').textContent=gen;
+  const av=len*share*eng;
+  const im=gen*2;
+  const total=Math.round(av+im);
+  document.getElementById('cout').textContent='≈ '+total+' кредитов';
+  const cheap=Math.round(len*share*3+im);
+  let sub='Аватар: '+Math.round(av)+' · картинки: ~'+im+'.';
+  if(eng>3){sub+=' На Avatar III тот же ролик обошёлся бы примерно в '+cheap+' — экономия '+(total-cheap)+'.';}
+  else{sub+=' Это уже самый экономный движок.';}
+  sub+=' Месячной нормы Creator (600) хватит примерно на '+Math.max(1,Math.floor(600/Math.max(total,1)))+' таких роликов.';
+  document.getElementById('csub').textContent=sub;
+}
+calc();
+
+/* ---------- suno builder ---------- */
+function sb(){
+  const v=id=>document.getElementById(id).value.trim();
+  const parts=[];
+  if(v('sn'))parts.push('Title: '+v('sn'));
+  if(v('sd'))parts.push('Duration: '+v('sd'));
+  if(v('ss'))parts.push('Style: '+v('ss'));
+  if(v('se'))parts.push('Exclude: '+v('se'));
+  parts.push('Weirdness: '+v('sw1')+'   Style Influence: '+v('sw2'));
+  if(v('sl'))parts.push('\nLyrics:\n'+v('sl'));
+  const out=document.getElementById('sbout');
+  const txt=parts.length>1?parts.join('\n'):'Заполните поля выше';
+  out.childNodes[0].nodeValue=txt;
+}
+
+/* ---------- stress trainer ---------- */
+const WORDS=[
+ ['замок (здание)','зАмок','замОк','зАмок'],
+ ['замок (на двери)','зАмок','замОк','замОк'],
+ ['мука (страдание)','мУка','мукА','мУка'],
+ ['атлас (ткань)','Атлас','атлАс','атлАс'],
+ ['ирис (цветок)','Ирис','ирИс','Ирис'],
+ ['хлопок (растение)','хлОпок','хлопОк','хлопОк'],
+ ['парить (в небе)','пАрить','парИть','парИть'],
+ ['орган (в теле)','Орган','оргАн','Орган']
+];
+const sbx=document.getElementById('stressbox');
+WORDS.forEach((w,i)=>{
+  const d=document.createElement('div');d.className='w';
+  d.innerHTML='<div class="q">'+w[0]+'</div><div class="opts"></div><div class="fb"></div>';
+  const opts=d.querySelector('.opts'),fb=d.querySelector('.fb');
+  [w[1],w[2]].forEach(o=>{
+    const b=document.createElement('button');b.textContent=o;
+    b.onclick=()=>{
+      opts.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(o===w[3]){b.classList.add('right');fb.textContent='Верно — так и пишем в HeyGen и Suno';}
+      else{b.classList.add('wrong');
+        Array.from(opts.children).find(x=>x.textContent===w[3]).classList.add('right');
+        fb.textContent='Нет. Правильно — '+w[3];}
+    };
+    opts.appendChild(b);
+  });
+  sbx.appendChild(d);
+});
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ ['Сколько видео в месяц даёт бесплатный тариф HeyGen?',
+  ['Три по одной минуте','Одно на три минуты','Неограниченно с водяным знаком'],0,
+  'Три видео по минуте — это не то же самое, что три минуты одним роликом. И учтите: в некоторых регионах выдают всего одно.'],
+ ['Чем Avatar V отличается от Avatar IV по расходу кредитов?',
+  ['Ничем — оба по 20 в минуту','V вдвое дороже','V вдвое дешевле'],0,
+  'Они стоят одинаково. Экономия — в переходе на Avatar III: 3 кредита в минуту вместо 20.'],
+ ['Как поставить правильное ударение в русском слове?',
+  ['Написать ударный слог ЗАГЛАВНЫМИ буквами','Поставить знак ударения','Записать слово голосом'],0,
+  'Работает одинаково в HeyGen и в Suno — самый частый способ починить кривое звучание.'],
+ ['Что делать, если голос аватара звучит не с той интонацией?',
+  ['Записать себя и включить зеркалирование','Переписать текст','Сменить аватара'],0,
+  'Зеркалирование переносит именно вашу интонацию, а не голос. Самый надёжный приём, когда не помогло остальное.'],
+ ['Почему кадры склеиваются друг с другом?',
+  ['Нет точки в конце фразы','Слишком длинная сцена','Не выбран движок'],0,
+  'Точка — сигнал завершения кадра. Без неё движок читает две сцены как одну.'],
+ ['Сколько песен в день можно сделать в Suno бесплатно?',
+  ['Около десяти','Три','Неограниченно'],0,
+  '50 кредитов в сутки, обновляются каждый день. Генерация даёт сразу две версии.'],
+ ['Что произойдёт с бесплатным тарифом Suno 3 сентября 2026?',
+  ['Отключится скачивание песен','Кончатся кредиты','Тариф закроется'],0,
+  'Скачивание уйдёт на платные тарифы. Всё, что нравится, стоит скачать заранее.'],
+ ['Скилл написан для Claude. Заработает ли он в Codex?',
+  ['Да, формат один и тот же','Нет, нужен другой формат','Только после переделки вручную'],0,
+  'Agent Skills — открытый стандарт: сделан в Anthropic, принят OpenAI. Парсер Codex читает те же поля, а незнакомые просто игнорирует.'],
+ ['Вы поставили скилл командой через агента. Где он НЕ появится?',
+  ['В Cowork','Во вкладке Code','В Codex'],0,
+  'Cowork берёт скиллы только из Customize и папку на компьютере не читает. Туда скилл надо загружать файлом.'],
+ ['Чей сценарий на уроке оказался лучше?',
+  ['Из Claude через скилл heygen-video-script','Встроенного сценариста HeyGen','Разницы не было'],0,
+  'Модель умнее, знает документацию платформы и сразу пишет сцены в формате, который агент понимает без переспросов.']
+];
+let answered=0,correct=0;
+const qb=document.getElementById('quizbox');
+QUIZ.forEach((q,i)=>{
+  const d=document.createElement('div');d.className='qz';
+  d.innerHTML='<div class="qt">'+(i+1)+'. '+q[0]+'</div><div class="as"></div><div class="exp">'+q[3]+'</div>';
+  const as=d.querySelector('.as');
+  q[1].forEach((a,j)=>{
+    const b=document.createElement('button');b.className='a';b.textContent=a;
+    b.onclick=()=>{
+      if(d.classList.contains('answered'))return;
+      d.classList.add('answered');
+      as.querySelectorAll('button').forEach(x=>x.disabled=true);
+      if(j===q[2]){b.classList.add('right');correct++}
+      else{b.classList.add('wrong');as.children[q[2]].classList.add('right')}
+      answered++;
+      if(answered===QUIZ.length){
+        const r=document.getElementById('qzres');
+        r.style.display='block';
+        let msg;
+        if(correct>=9)msg='Отлично — материал усвоен';
+        else if(correct>=7)msg='Хорошо, но шпаргалку из раздела 15 стоит перечитать';
+        else msg='Стоит вернуться к разделам 7 и 8';
+        r.textContent=correct+' из '+QUIZ.length+' · '+msg;
+        r.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    };
+    as.appendChild(b);
+  });
+  qb.appendChild(d);
+});
+
+/* ---------- export ---------- */
+function exportNotes(){
+  const L=[];
+  L.push('РАБОЧАЯ ТЕТРАДЬ — HeyGen, Suno и агенты');
+  L.push('Best Practice · Экспертиза. Инновации. Результат.');
+  L.push('Сохранено: '+new Date().toLocaleString('ru-RU'));
+  L.push(''.padEnd(56,'='));L.push('');
+  const all=document.querySelectorAll('.task input');
+  const done=document.querySelectorAll('.task input:checked').length;
+  L.push('ПРОГРЕСС: '+done+' из '+all.length);L.push('');
+  L.push('ВЫПОЛНЕНО');
+  let any=false;
+  document.querySelectorAll('.task').forEach(t=>{
+    if(t.querySelector('input').checked){L.push('  [x] '+t.querySelector('span').textContent);any=true}
+  });
+  if(!any)L.push('  — пока ничего не отмечено');
+  L.push('');L.push('ОСТАЛОСЬ');
+  let rest=false;
+  document.querySelectorAll('.task').forEach(t=>{
+    if(!t.querySelector('input').checked){L.push('  [ ] '+t.querySelector('span').textContent);rest=true}
+  });
+  if(!rest)L.push('  — всё сделано');
+  L.push('');L.push(''.padEnd(56,'='));L.push('');
+  const NAMES={task3:'ЗАДАНИЕ 3 — сравнение сценариев',task4:'ЗАДАНИЕ 4 — Suno',
+    questions:'ВОПРОСЫ К СЛЕДУЮЩЕМУ ЗАНЯТИЮ',ideas:'ИДЕИ ДЛЯ РАБОТЫ'};
+  document.querySelectorAll('[data-note]').forEach(t=>{
+    if(t.value.trim()){L.push(NAMES[t.dataset.note]||t.dataset.note);L.push(t.value.trim());L.push('')}
+  });
+  if(answered>0){L.push('КВИЗ: '+correct+' из '+answered+' правильных');L.push('')}
+  L.push('Скиллы: github.com/Isalin84/bp-skills');
+  L.push('bestpracticeai.ru · salinsafety.ru');
+  const blob=new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Рабочая_тетрадь_HeyGen_ответы.txt';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+progress();sb();
+</script>
+</body>
+</html>
